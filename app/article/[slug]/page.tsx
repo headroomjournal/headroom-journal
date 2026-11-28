@@ -37,6 +37,9 @@ export async function generateMetadata({
       description: article.excerpt,
       images: articleImageUrl ? [articleImageUrl] : [],
     },
+    alternates: {
+      canonical: `/article/${slug}`,
+    },
   };
 }
 
@@ -118,8 +121,39 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   const articleImageUrl = safeUrlFor(article.imageUrl);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    description: article.excerpt,
+    image: articleImageUrl ? [articleImageUrl] : [],
+    datePublished: article.date,
+    dateModified: article.date,
+    author: {
+      "@type": "Organization",
+      name: "Headroom Journal",
+      url: "https://headroomjournal.com",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Headroom Journal",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://headroomjournal.com/logo.png",
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://headroomjournal.com/article/${slug}`,
+    },
+  };
+
   return (
     <main className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Header />
 
       <article className="container mx-auto max-w-4xl px-4 pb-20 pt-8 md:px-6">

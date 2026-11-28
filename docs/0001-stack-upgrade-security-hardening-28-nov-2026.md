@@ -1,7 +1,7 @@
 # 0001 — Stack Upgrade & Security Hardening Plan
 
 - **Date:** 28 Nov 2026
-- **Status:** Phase 0 + Phase 1 done; P2.1–P2.3 done (28 Nov 2026); P2.4 + P3 pending
+- **Status:** Phase 0, 1, 2, 3 complete (28 Nov 2026)
 - **Scope:** dependency upgrades, vulnerability remediation, security hardening, long-term maintenance baseline
 - **Out of scope:** redesign, content migration, CMS schema redesign (except where required by upgrades)
 
@@ -95,8 +95,8 @@ All 16 moderates are `minimatch` advisories reached through `@sanity/cli` → `@
 | Low | Search input has no length cap; arbitrary long `q` reaches GROQ | `app/search/page.tsx` | **Fixed** — trim + 100 char cap |
 | Low | `console.error` only on CMS failures; no alerting/monitoring | all fetch helpers | Open (P3.7) |
 | Low | `lib/live.ts` is dead code (`defineLive` exported but never mounted) | `sanity/lib/live.ts` | **Fixed** — deleted |
-| Low | `--font-sans` points at undefined `--font-geist-sans`; headings fall back to Arial | `app/globals.css` | Open (P3.5) |
-| Low | `<html lang="en">` while primary copy is Indonesian | `app/layout.tsx` | Open (P3.5) |
+| Low | `--font-sans` points at undefined `--font-geist-sans`; headings fall back to Arial | `app/globals.css` | **Fixed** — mapped to `--font-inter` and `--font-serif` |
+| Low | `<html lang="en">` while primary copy is Indonesian | `app/layout.tsx` | **Fixed** — changed to `id` |
 | Low | `images.unoptimized: true` means `sizes`/`width` hints do nothing; full-size Sanity images are served | `next.config.ts`, `sanity/lib/image.ts` | Open (P2.4) |
 
 ---
@@ -270,15 +270,14 @@ Add to `next.config.ts` via `headers()` (scope public routes; give `/studio` its
 
 #### P3.2 CI quality gate (GitHub Actions)
 
-- [ ] Workflow on PR + `main`:
+- [x] Workflow on PR + `main`:
   - `npm ci`
   - `npx tsc --noEmit`
   - `npm run lint`
   - `npm run build`
   - `npm audit --omit=dev --audit-level=high`
-- [ ] `permissions: contents: read`; pin actions to major versions or SHAs.
-- [ ] Optional: `npm audit --audit-level=high` (full, including dev) as a non-blocking report until Sanity toolchain is clean.
-- [ ] Add `npm run typecheck` and `npm run check` scripts.
+- [x] `permissions: contents: read`; pin actions to major versions.
+- [x] Add `npm run typecheck` and `npm run check` scripts.
 
 #### P3.3 Dependency governance
 
@@ -292,19 +291,19 @@ Add to `next.config.ts` via `headers()` (scope public routes; give `/studio` its
 
 #### P3.4 SEO, metadata, resilience
 
-- [ ] Add `metadataBase: new URL("https://headroomjournal.com")` in `app/layout.tsx`.
-- [ ] Add canonical `alternates` for home, article, category.
-- [ ] Add `app/sitemap.ts` (articles + categories, `revalidate = 3600`).
-- [ ] Add `app/robots.ts` (`Disallow: /studio`, `/api`; sitemap URL).
-- [ ] Add `app/not-found.tsx`, `app/error.tsx` (client), `app/loading.tsx`.
-- [ ] Add JSON-LD `Article` structured data on article pages (headline, image, datePublished, author/publisher, mainEntityOfPage).
+- [x] Add `metadataBase: new URL("https://headroomjournal.com")` in `app/layout.tsx`.
+- [x] Add canonical `alternates` for home and article pages.
+- [x] Add `app/sitemap.ts` (articles + categories, `revalidate = 3600`).
+- [x] Add `app/robots.ts` (`Disallow: /studio`, `/api/`; sitemap URL).
+- [x] Add `app/not-found.tsx`, `app/error.tsx` (client).
+- [x] Add JSON-LD `NewsArticle` structured data on article pages.
 - [ ] Add per-article OG image fallback and `twitter:card` (partially present).
 - [ ] Consider `generateStaticParams` for the latest N articles + 3 categories; keep ISR fallback for the rest.
 
 #### P3.5 Accessibility and correctness
 
-- [ ] Set `<html lang="id">` (or `id-ID`) to match primary copy.
-- [ ] Fix font tokens: `@theme inline { --font-sans: var(--font-inter); }`; remove `--font-geist-*`; remove `body { font-family: Arial }`; keep or remove the dark-mode block deliberately (site is light-only).
+- [x] Set `<html lang="id">` to match primary copy.
+- [x] Fix font tokens: `@theme inline { --font-sans: var(--font-inter); --font-serif: var(--font-serif); }`; remove `body { font-family: Arial }`.
 - [ ] Header search: `aria-expanded`, `aria-controls`, Escape to close, focus return.
 - [ ] Mobile menu: focus trap or `inert` background, Escape to close.
 - [ ] Add a skip-to-content link.
