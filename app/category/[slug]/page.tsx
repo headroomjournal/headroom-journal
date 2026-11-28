@@ -42,7 +42,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${title} | Headroom Journal`,
       description,
-      url: `https://headroomjournal.com/category/${category}`,
+      url: `https://headroomjournal.web.id/category/${category}`,
       type: "website",
     },
     twitter: {

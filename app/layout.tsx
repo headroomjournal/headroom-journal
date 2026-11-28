@@ -17,7 +17,7 @@ const libreBaskerville = Libre_Baskerville({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://headroomjournal.com"),
+  metadataBase: new URL("https://headroomjournal.web.id"),
   title: {
     default: "Headroom Journal",
     template: "%s | Headroom Journal",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Headroom Journal",
     description: "A curated space for thoughts and ideas.",
-    url: "https://headroomjournal.com",
+    url: "https://headroomjournal.web.id",
     siteName: "Headroom Journal",
     images: [
       {

@@ -10,7 +10,7 @@ interface ArticleSlug {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://headroomjournal.com";
+  const baseUrl = "https://headroomjournal.web.id";
 
   // Fixed core routes
   const staticRoutes: MetadataRoute.Sitemap = [

@@ -75,11 +75,11 @@ interface SanityRelatedArticle {
 }
 
 function ogImageUrl(source: SanityImage | undefined) {
-  if (!source) return "https://headroomjournal.com/logo.png";
+  if (!source) return "https://headroomjournal.web.id/logo.png";
   try {
     return urlFor(source).width(1200).height(630).url();
   } catch {
-    return "https://headroomjournal.com/logo.png";
+    return "https://headroomjournal.web.id/logo.png";
   }
 }
 
@@ -132,19 +132,19 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     author: {
       "@type": "Organization",
       name: "Headroom Journal",
-      url: "https://headroomjournal.com",
+      url: "https://headroomjournal.web.id",
     },
     publisher: {
       "@type": "Organization",
       name: "Headroom Journal",
       logo: {
         "@type": "ImageObject",
-        url: "https://headroomjournal.com/logo.png",
+        url: "https://headroomjournal.web.id/logo.png",
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://headroomjournal.com/article/${slug}`,
+      "@id": `https://headroomjournal.web.id/article/${slug}`,
     },
   };
 
