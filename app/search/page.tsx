@@ -3,6 +3,16 @@ import { Footer } from "@/components/Footer";
 import { ArticleCard } from "@/components/ArticleCard";
 import { client } from "@/sanity/lib/client";
 import { safeUrlFor } from "@/sanity/lib/image";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Search Articles",
+  description: "Search stories, essays, and archives across Headroom Journal.",
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 interface SearchPageProps {
   searchParams: Promise<{

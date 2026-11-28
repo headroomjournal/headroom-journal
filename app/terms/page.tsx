@@ -1,5 +1,15 @@
+import type { Metadata } from "next";
+
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: "Terms of Use",
+  description: "Read the terms of use and conditions for Headroom Journal.",
+  alternates: {
+    canonical: "/terms",
+  },
+};
 
 export default function TermsPage() {
   return (
