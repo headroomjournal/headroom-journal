@@ -291,7 +291,7 @@ Add to `next.config.ts` via `headers()` (scope public routes; give `/studio` its
 
 #### P3.4 SEO, metadata, resilience
 
-- [x] Add `metadataBase: new URL("https://headroomjournal.com")` in `app/layout.tsx`.
+- [x] Add `metadataBase: new URL("https://headroomjournal.web.id")` in `app/layout.tsx`.
 - [x] Add canonical `alternates` for home and article pages.
 - [x] Add `app/sitemap.ts` (articles + categories, `revalidate = 3600`).
 - [x] Add `app/robots.ts` (`Disallow: /studio`, `/api/`; sitemap URL).

@@ -6,7 +6,7 @@ Project context for AI coding agents working in this repo.
 
 **Headroom Journal** — an independent music/culture editorial site (Indonesian-language copy, English UI labels mixed in). Next.js App Router frontend backed by Sanity.io CMS.
 
-Live domain referenced in code: `headroomjournal.com`.
+Live domain referenced in code: `headroomjournal.web.id`.
 
 ## Commands
 
