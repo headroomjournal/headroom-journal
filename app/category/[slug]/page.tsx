@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -16,6 +17,40 @@ interface CategoryPageProps {
   params: Promise<{
     slug: string;
   }>;
+}
+
+export async function generateMetadata({
+  params,
+}: CategoryPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const category = slug.toLowerCase();
+  const categoryName = CATEGORY_MAP[category];
+
+  if (!categoryName) {
+    return { title: "Category Not Found" };
+  }
+
+  const title = `${categoryName} Articles`;
+  const description = `Explore the latest stories, critiques, and features in ${categoryName} on Headroom Journal.`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `/category/${category}`,
+    },
+    openGraph: {
+      title: `${title} | Headroom Journal`,
+      description,
+      url: `https://headroomjournal.com/category/${category}`,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Headroom Journal`,
+      description,
+    },
+  };
 }
 
 // Interface for what we fetch from Sanity
