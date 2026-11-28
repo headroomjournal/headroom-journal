@@ -8,6 +8,8 @@ export function Studio() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // Studio is client-only; defer render until after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 

@@ -2,7 +2,7 @@ import { ArticleCard } from "@/components/ArticleCard";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { client } from "@/sanity/lib/client";
-import { urlFor, safeUrlFor } from "@/sanity/lib/image";
+import { safeUrlFor } from "@/sanity/lib/image";
 import { ARTICLES_QUERY } from "@/sanity/lib/queries";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -14,12 +14,14 @@ interface SanityArticle {
   date: string;
   readingTime?: number;
   excerpt: string;
-  imageUrl?: any;
+  imageUrl?: SanityImage;
   slug: string;
   spotifyUrl?: string;
   views?: number;
   isPinned?: boolean;
 }
+
+type SanityImage = Parameters<typeof safeUrlFor>[0];
 
 async function getArticles(): Promise<SanityArticle[]> {
   try {
@@ -42,23 +44,13 @@ export default async function Home() {
     imageUrl: safeUrlFor(article.imageUrl),
   });
 
-  // Separate "Text Only" articles (those without images) from "Visual" articles
-  // This maintains the "From the Archives" section logic
-  const visualArticlesRaw = allArticles.filter((a) => a.imageUrl);
-  const textArticlesRaw = allArticles.filter((a) => !a.imageUrl);
-
   // Transform to match component props
   const allArticlesFormatted = allArticles.map(withImageUrl);
 
   // Pin Feature Logic
   const pinnedArticle = allArticlesFormatted.find((a) => a.isPinned);
 
-  let heroArticle: any;
-  if (pinnedArticle) {
-    heroArticle = pinnedArticle;
-  } else {
-    heroArticle = allArticlesFormatted[0];
-  }
+  const heroArticle = pinnedArticle ?? allArticlesFormatted[0];
 
   // Distribution logic decoupled from Hero
   const sideArticles = allArticlesFormatted.slice(0, 3);

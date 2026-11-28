@@ -1,9 +1,16 @@
 import { notFound } from "next/navigation";
+
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ArticleCard } from "@/components/ArticleCard";
 import { client } from "@/sanity/lib/client";
-import { urlFor, safeUrlFor } from "@/sanity/lib/image";
+import { safeUrlFor } from "@/sanity/lib/image";
+
+const CATEGORY_MAP: Record<string, string> = {
+  art: "Art",
+  "pop-culture": "Pop Culture",
+  music: "Music",
+};
 
 interface CategoryPageProps {
   params: Promise<{
@@ -12,12 +19,14 @@ interface CategoryPageProps {
 }
 
 // Interface for what we fetch from Sanity
+type SanityImage = Parameters<typeof safeUrlFor>[0];
+
 interface SanityArticle {
   title: string;
   category: string;
   date: string;
   excerpt: string;
-  imageUrl?: any;
+  imageUrl?: SanityImage;
   slug: string;
 }
 
@@ -32,17 +41,7 @@ async function getArticlesByCategory(
   // For now, let's try to match the category field directly assuming the slug 'culture' maps to 'Culture'.
   // We'll capitalize the slug first.
 
-  // Map slugs to CMS category values
-  const categoryMap: Record<string, string> = {
-    art: "Art",
-    "pop-culture": "Pop Culture",
-    music: "Music",
-  };
-
-  const cmsCategory =
-    categoryMap[category.toLowerCase()] ||
-    // Fallback: capitalized slug (e.g. "culture" -> "Culture")
-    category.charAt(0).toUpperCase() + category.slice(1);
+  const cmsCategory = CATEGORY_MAP[category];
 
   const query = `*[_type == "article" && category == $cmsCategory && (date <= now() || !defined(date))] | order(date desc) {
     title,
@@ -65,19 +64,14 @@ export const revalidate = 60;
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
+  const category = slug.toLowerCase();
+  const categoryName = CATEGORY_MAP[category];
 
-  // Basic validation/sanitization could go here, but with dynamic CMS categories
-  // we might want to accept any slug and just show empty if no articles.
+  if (!categoryName) {
+    notFound();
+  }
 
-  const articles = await getArticlesByCategory(slug);
-  const categoryName =
-    slug === "pop-culture"
-      ? "Pop Culture"
-      : slug.charAt(0).toUpperCase() + slug.slice(1);
-
-  // If we really want to return 404 for completely unknown categories we'd need a separate "Category" document type in Sanity.
-  // For now, consistent with previous behavior (mostly), we show empty state or 404 if we want to be strict.
-  // Let's just show the page with empty state if no articles found, as it's more dynamic-friendly.
+  const articles = await getArticlesByCategory(category);
 
   const withImageUrl = (article: SanityArticle) => ({
     ...article,

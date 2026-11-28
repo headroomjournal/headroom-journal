@@ -2,7 +2,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ArticleCard } from "@/components/ArticleCard";
 import { client } from "@/sanity/lib/client";
-import { urlFor, safeUrlFor } from "@/sanity/lib/image";
+import { safeUrlFor } from "@/sanity/lib/image";
 
 interface SearchPageProps {
   searchParams: Promise<{
@@ -10,12 +10,14 @@ interface SearchPageProps {
   }>;
 }
 
+type SanityImage = Parameters<typeof safeUrlFor>[0];
+
 interface SanityArticle {
   title: string;
   category: string;
   date: string;
   excerpt: string;
-  imageUrl?: any;
+  imageUrl?: SanityImage;
   slug: string;
 }
 
@@ -39,9 +41,11 @@ async function searchArticles(queryStr: string): Promise<SanityArticle[]> {
   }
 }
 
+const MAX_QUERY_LENGTH = 100;
+
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
-  const query = q || "";
+  const query = (q ?? "").trim().slice(0, MAX_QUERY_LENGTH);
 
   const articles = query ? await searchArticles(query) : [];
 
@@ -59,7 +63,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <div className="container mx-auto px-4 pb-20 pt-8 md:px-6">
         <div className="mb-12 border-b border-black pb-6">
           <h1 className="font-sans text-2xl font-bold uppercase tracking-tighter text-black md:text-3xl">
-            Search Results: <span className="text-gray-500">"{query}"</span>
+            Search Results: <span className="text-gray-500">&ldquo;{query}&rdquo;</span>
           </h1>
         </div>
 

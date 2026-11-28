@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { Metadata } from "next";
+import type { ComponentProps } from "react";
 import { cn, formatDate } from "@/lib/utils";
 import { notFound } from "next/navigation";
-import { PortableText } from "@portabletext/react";
-import { Header } from "@/components/Header";
+import { PortableText } from "@portabletext/react";import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ArticleCard } from "@/components/ArticleCard";
 import { SpotifyEmbed } from "@/components/SpotifyEmbed";
@@ -20,9 +20,7 @@ export async function generateMetadata({
 
   if (!article) return { title: "Article Not Found" };
 
-  const articleImageUrl = article.imageUrl?.asset
-    ? urlFor(article.imageUrl).width(1200).height(630).url()
-    : "https://headroomjournal.com/logo.png";
+  const articleImageUrl = ogImageUrl(article.imageUrl);
 
   return {
     title: `${article.title} | Headroom Journal`,
@@ -49,16 +47,19 @@ interface ArticlePageProps {
 }
 
 // Re-fetch type definition to match what we need
+type SanityImage = Exclude<Parameters<typeof safeUrlFor>[0], string | null | undefined>;
+type PortableTextValue = ComponentProps<typeof PortableText>["value"];
+
 interface SanityArticleDetail {
   title: string;
   category: string;
   date: string;
   excerpt: string;
-  imageUrl?: any;
+  imageUrl?: SanityImage;
   imageSource?: string;
   spotifyUrl?: string;
   readingTime?: number;
-  content?: any;
+  content?: PortableTextValue;
 }
 
 interface SanityRelatedArticle {
@@ -66,8 +67,17 @@ interface SanityRelatedArticle {
   category: string;
   date: string;
   excerpt: string;
-  imageUrl?: any;
+  imageUrl?: SanityImage;
   slug: string;
+}
+
+function ogImageUrl(source: SanityImage | undefined) {
+  if (!source) return "https://headroomjournal.com/logo.png";
+  try {
+    return urlFor(source).width(1200).height(630).url();
+  } catch {
+    return "https://headroomjournal.com/logo.png";
+  }
 }
 
 async function getArticle(slug: string): Promise<SanityArticleDetail | null> {
