@@ -1,5 +1,7 @@
-import createImageUrlBuilder from "@sanity/image-url";
-import { SanityImageSource } from "@sanity/image-url/lib/types/types";
+import {
+  createImageUrlBuilder,
+  type SanityImageSource,
+} from "@sanity/image-url";
 
 import { dataset, projectId } from "../env";
 
@@ -15,7 +17,7 @@ export const urlFor = (source: SanityImageSource) => {
  * Resolves image URL safely, falling back to logo.png if source is invalid or resolution fails.
  */
 export const safeUrlFor = (source: SanityImageSource | null | undefined) => {
-  if (!source || typeof source !== 'object' || !('asset' in (source as any))) {
+  if (!source || typeof source !== "object" || !("asset" in source)) {
     return "/logo.png";
   }
   

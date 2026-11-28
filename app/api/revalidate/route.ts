@@ -1,67 +1,137 @@
-import { NextRequest, NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
+import { NextRequest, NextResponse } from "next/server";
+
+import { slugify } from "@/lib/utils";
+
+const MAX_BODY_BYTES = 32 * 1024;
+const MAX_SLUG_LENGTH = 200;
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
+
+/**
+ * Compare the webhook secret without leaking its length or contents through
+ * timing differences. Fails closed when either side is missing.
+ */
+function isValidSecret(provided: string | null, expected: string): boolean {
+  if (!provided) {
+    return false;
+  }
+
+  const providedHash = createHash("sha256").update(provided).digest();
+  const expectedHash = createHash("sha256").update(expected).digest();
+
+  return timingSafeEqual(providedHash, expectedHash);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function parseSlug(value: unknown): string | null {
+  if (typeof value === "string") {
+    return value;
+  }
+
+  if (isRecord(value) && typeof value.current === "string") {
+    return value.current;
+  }
+
+  return null;
+}
+
+function isValidSlug(slug: string): boolean {
+  return slug.length <= MAX_SLUG_LENGTH && SLUG_PATTERN.test(slug);
+}
 
 /**
  * API Route to handle On-Demand Revalidation from Sanity CMS.
  * This route is triggered by a Sanity Webhook whenever content is updated.
  */
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const secret = req.headers.get("x-revalidate-secret");
+  const expectedSecret = process.env.SANITY_REVALIDATE_SECRET;
 
-    // 1. Verify the secret for security
-    if (secret !== process.env.SANITY_REVALIDATE_SECRET) {
-      console.warn("[Revalidate] Invalid secret");
-      return NextResponse.json({ message: "Invalid secret" }, { status: 401 });
-    }
-
-    // 2. Propagation Delay: Give Sanity CDN time to update (2 seconds)
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
-    // 3. Identify the document type and slug
-    // On deletion, slug might be missing depending on your webhook projection
-    const type = body._type;
-    const slug = body.slug;
-
-    console.log(`[Revalidate] Triggered for type: ${type}, slug: ${slug}`);
-
-    // 4. Logic based on document type
-    if (type === "article") {
-      // Revalidate homepage
-      revalidatePath("/");
-      
-      // Revalidate specific article page
-      if (slug) {
-        revalidatePath(`/article/${slug}`);
-      } else {
-        // If no slug, it's likely a deletion. 
-        // We do a secondary revalidation of the homepage after a longer delay 
-        // to ensure Sanity's search index has updated.
-        console.log("[Revalidate] Potential deletion detected, scheduling secondary homepage refresh...");
-        
-        // Note: In serverless environments, we can't easily background a task after response.
-        // We'll wait a bit longer for the first response if it's a deletion.
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-        revalidatePath("/");
-      }
-
-      return NextResponse.json({ 
-        revalidated: true, 
-        message: `Revalidated homepage and paths. Slug: ${slug || 'none (deletion)'}` 
-      });
-    }
-
-    // Fallback: Always revalidate homepage for other updates
-    revalidatePath("/");
-    
-    return NextResponse.json({ 
-      revalidated: true, 
-      message: "Revalidated homepage fallback" 
-    });
-
-  } catch (err: any) {
-    console.error("[Revalidate] Error:", err.message);
-    return NextResponse.json({ message: "Error revalidating", error: err.message }, { status: 500 });
+  if (!expectedSecret) {
+    console.error("[Revalidate] SANITY_REVALIDATE_SECRET is not configured");
+    return NextResponse.json(
+      { message: "Revalidation is not configured" },
+      { status: 500 },
+    );
   }
+
+  // Authenticate before reading or parsing the request body.
+  if (!isValidSecret(req.headers.get("x-revalidate-secret"), expectedSecret)) {
+    console.warn("[Revalidate] Invalid or missing secret");
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
+  let body: Record<string, unknown>;
+
+  try {
+    const rawBody = await req.text();
+
+    if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
+      return NextResponse.json({ message: "Payload too large" }, { status: 413 });
+    }
+
+    const parsed: unknown = JSON.parse(rawBody);
+
+    if (!isRecord(parsed)) {
+      return NextResponse.json({ message: "Invalid payload" }, { status: 400 });
+    }
+
+    body = parsed;
+  } catch {
+    return NextResponse.json({ message: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  const type = typeof body._type === "string" ? body._type : null;
+  const slug = parseSlug(body.slug);
+  const category = typeof body.category === "string" ? body.category : null;
+
+  if (!type) {
+    return NextResponse.json(
+      { message: "Missing document type" },
+      { status: 400 },
+    );
+  }
+
+  if (slug !== null && !isValidSlug(slug)) {
+    return NextResponse.json({ message: "Invalid slug" }, { status: 400 });
+  }
+
+  console.log(`[Revalidate] Triggered for type: ${type}, slug: ${slug ?? "none"}`);
+
+  if (type === "article") {
+    revalidatePath("/");
+
+    if (slug) {
+      revalidatePath(`/article/${slug}`);
+    } else {
+      // Deletions may not include a slug in the webhook projection.
+      // Invalidate every article page under this segment.
+      revalidatePath("/article", "layout");
+    }
+
+    if (category) {
+      const categorySlug = slugify(category);
+
+      if (categorySlug && isValidSlug(categorySlug)) {
+        revalidatePath(`/category/${categorySlug}`);
+      }
+    }
+
+    return NextResponse.json({
+      revalidated: true,
+      message: `Revalidated homepage and article paths. Slug: ${slug ?? "none (deletion)"}`,
+    });
+  }
+
+  // Fallback: always revalidate the homepage for other document types.
+  revalidatePath("/");
+
+  return NextResponse.json({
+    revalidated: true,
+    message: "Revalidated homepage fallback",
+  });
 }
