@@ -41,6 +41,21 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "headroomjournal.vercel.app",
+          },
+        ],
+        destination: "https://headroomjournal.web.id/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
