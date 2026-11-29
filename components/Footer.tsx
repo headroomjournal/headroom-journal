@@ -29,6 +29,14 @@ export function Footer() {
               Platform
             </h4>
             <ul className="space-y-4">
+              <li>
+                <Link
+                  href="/articles"
+                  className="font-serif text-sm text-gray-600 hover:text-black hover:underline underline-offset-4"
+                >
+                  All Stories
+                </Link>
+              </li>
               {["Art", "Pop Culture", "Music"].map((item) => (
                 <li key={item}>
                   <Link
