@@ -75,6 +75,12 @@ export function Footer() {
           </p>
           <div className="flex gap-6">
             <Link
+              href="/about"
+              className="font-sans text-[10px] uppercase tracking-widest text-gray-400 hover:text-black"
+            >
+              About
+            </Link>
+            <Link
               href="/privacy"
               className="font-sans text-[10px] uppercase tracking-widest text-gray-400 hover:text-black"
             >
