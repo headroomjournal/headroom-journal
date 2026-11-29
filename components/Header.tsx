@@ -68,6 +68,12 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-8 md:flex">
+            <Link
+              href="/articles"
+              className="font-sans text-sm font-medium uppercase tracking-wider text-gray-600 transition-colors hover:text-black"
+            >
+              All Stories
+            </Link>
             {navItems.map((item) => (
               <Link
                 key={item}
@@ -135,6 +141,13 @@ export function Header() {
       {isMenuOpen && (
         <div className="fixed inset-0 top-[73px] z-40 bg-white px-4 pt-10 md:hidden">
           <nav className="flex flex-col gap-6">
+            <Link
+              href="/articles"
+              onClick={() => setIsMenuOpen(false)}
+              className="font-serif text-2xl font-bold text-black"
+            >
+              All Stories
+            </Link>
             {navItems.map((item) => (
               <Link
                 key={item}

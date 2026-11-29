@@ -104,6 +104,7 @@ export async function POST(req: NextRequest) {
 
   if (type === "article") {
     revalidatePath("/");
+    revalidatePath("/articles");
 
     if (slug) {
       revalidatePath(`/article/${slug}`);
