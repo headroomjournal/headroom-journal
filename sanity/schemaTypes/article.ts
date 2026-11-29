@@ -117,6 +117,38 @@ export default defineType({
               type: "string",
               title: "Caption",
             },
+            {
+              name: "scale",
+              type: "string",
+              title: "Display Size",
+              description: "Controls the width and presentation of the image within the article.",
+              initialValue: "natural",
+              options: {
+                list: [
+                  { title: "Natural (Standard Column)", value: "natural" },
+                  { title: "Wide (Editorial Breakout)", value: "wide" },
+                  { title: "Full Bleed (Full Width)", value: "full" },
+                ],
+                layout: "radio",
+              },
+            },
+            {
+              name: "aspectRatio",
+              type: "string",
+              title: "Aspect Ratio",
+              description: "Choose original/natural to avoid any cropping, or lock to a specific ratio.",
+              initialValue: "original",
+              options: {
+                list: [
+                  { title: "Original (No crop, preserves full image)", value: "original" },
+                  { title: "16:9 (Cinematic Landscape)", value: "16:9" },
+                  { title: "3:2 (Classic 35mm Photo)", value: "3:2" },
+                  { title: "4:3 (Traditional Photo)", value: "4:3" },
+                  { title: "1:1 (Square)", value: "1:1" },
+                  { title: "4:5 (Editorial Portrait)", value: "4:5" },
+                ],
+              },
+            },
           ],
         },
       ],
