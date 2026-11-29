@@ -6,6 +6,13 @@ import { safeUrlFor } from "@/sanity/lib/image";
 import { ARTICLES_QUERY } from "@/sanity/lib/queries";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 // Re-defining the Article interface for the component's internal use based on Sanity response
 interface SanityArticle {
